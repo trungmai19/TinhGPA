@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sổ điểm GPA theo thang CTU</title>
+<title>Tính GPA</title>
 <meta name="description" content="Công cụ quản lý điểm học phần thang 10, quy đổi sang điểm chữ và thang 4 theo cách quy đổi của Đại học Cần Thơ (CTU). Tính GPA tích lũy, đặt GPA mục tiêu và lập kế hoạch điểm A, B+, B cho ngành Hệ thống thông tin khóa 51.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -71,7 +71,6 @@ td input,td select{width:100%}td input[type=checkbox]{width:auto}
 
 <section>
  <h2>Sao lưu dữ liệu</h2>
- <p class="note">Dữ liệu được lưu trên trình duyệt này. Hãy xuất file sao lưu định kỳ, để không mất khi đổi máy hoặc xóa dữ liệu trình duyệt.</p>
  <p><button class="main" id="exportBtn">Xuất file sao lưu</button> <label class="btn" for="importFile">Nhập file sao lưu</label> <input type="file" id="importFile" accept="application/json" hidden></p>
 </section>
 
@@ -87,8 +86,7 @@ td input,td select{width:100%}td input[type=checkbox]{width:auto}
 </section>
 
 <section id="kehoach">
- <h2>Kế hoạch học phần còn lại (ngành Hệ thống thông tin, khóa 51)</h2>
- <p class="note">Danh sách theo Kế hoạch học tập khóa 51 ký ngày 20/8/2025 (13 học kỳ, 161 tín chỉ). Trang tính trên toàn bộ GPA, gồm điểm đã có và các học phần dự kiến. Với mỗi học phần chỉ dùng A, B+ hoặc B, thuật toán ưu tiên ít điểm A nhất, rồi ít B+ nhất. Học phần đã có điểm đạt trong bảng điểm (trùng tên) sẽ tự được bỏ khỏi kế hoạch.</p>
+ <h2>Kế Hoạch Học Tập HTTT</h2>
  <div id="groups"></div>
  <div id="planres" class="big" aria-live="polite"></div>
  <div class="scroll"><table class="wide">
@@ -96,7 +94,6 @@ td input,td select{width:100%}td input[type=checkbox]{width:auto}
   <tbody id="plans"></tbody>
  </table></div>
  <p><button class="main" id="addPlan">Thêm học phần</button></p>
- <p class="note">Năm học dự kiến: mình quy 3 học kỳ thành 1 năm học, đây là giả định, bạn chỉnh theo lịch thực tế. Tự chọn ngoại ngữ: chỉ chọn Anh văn hoặc Pháp văn. Nhóm tự chọn HK5, HK11, HK12 đã chọn sẵn để đủ tín chỉ, bạn đổi bằng cách bỏ chọn môn này và chọn môn khác cùng nhóm. Giáo dục quốc phòng và thể chất mặc định tắt, bật lên nếu trường bạn tính vào GPA.</p>
 </section>
 
 <section id="retake">
@@ -112,7 +109,6 @@ td input,td select{width:100%}td input[type=checkbox]{width:auto}
 <section class="scroll">
  <h2>Bảng quy đổi</h2>
  <table><thead><tr><th>Thang 10</th><th>Điểm chữ</th><th>Thang 4</th></tr></thead><tbody id="scale"></tbody></table>
- <p class="note">Theo công văn quy đổi điểm năm 2014 của Trường ĐH Cần Thơ. Quy định học cải thiện có thể khác theo khóa và hệ đào tạo, hãy xác nhận với cố vấn học tập. Đây không phải công cụ chính thức của Trường. Dữ liệu được lưu trên trình duyệt này. Xuất file sao lưu để giữ bản sao.</p>
 </section>
 </main>
 
