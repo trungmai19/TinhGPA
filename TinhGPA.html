@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sổ điểm GPA theo thang CTU</title>
+<meta name="description" content="Công cụ quản lý điểm học phần thang 10, quy đổi sang điểm chữ và thang 4 theo cách quy đổi của Đại học Cần Thơ (CTU). Tính GPA tích lũy, đặt GPA mục tiêu và lập kế hoạch điểm A, B+, B cho ngành Hệ thống thông tin khóa 51.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#14233c;--mute:#596780;--line:#d8e0ec;--blue:#0b56a8;--on:#fff;--gold:#e9a400;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1625;--card:#172236;--ink:#e8eefb;--mute:#9fadc7;--line:#2c3a55;--blue:#6fb0ff;--on:#08162b;--gold:#ffc63d;--bad:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1625;--card:#172236;--ink:#e8eefb;--mute:#9fadc7;--line:#2c3a55;--blue:#6fb0ff;--on:#08162b;--gold:#ffc63d;--bad:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 14px 40px}
+h1{font-size:1.5rem;margin:0 0 12px}h2{font-size:1.1rem;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+section[inert]{opacity:.6}
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px}.stats b{display:block;font-size:2rem;color:var(--blue)}
+.ruler{position:relative;display:flex;margin:26px 0 4px;font-size:12px;text-align:center}
+.ruler span{border-top:6px solid var(--line);padding-top:4px;color:var(--mute)}
+.pin{position:absolute;top:-20px;transform:translateX(-50%);font-weight:700;white-space:nowrap;font-style:normal}
+.pin:after{content:"";display:block;width:3px;height:22px;margin:auto;background:currentColor}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 9px;min-width:0}
+input[type=checkbox]{accent-color:var(--blue)}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.main{background:var(--blue);color:var(--on);border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}.wide{min-width:960px}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td input,td select{width:100%}td input[type=checkbox]{width:auto}
+.form{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.form label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.form input[type=number]{width:140px}
+.note{color:var(--mute);font-size:13px}.bad{color:var(--bad)}.ok{color:var(--blue)}a{color:var(--blue)}
+.goal{margin-bottom:14px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.goal label{display:block;font-weight:700;margin-bottom:6px}
+.goal div{display:flex;flex-wrap:wrap;gap:8px}
+#goal{width:140px;font-size:1.4rem;font-weight:700;border:2px solid var(--gold)}
+.big{font-size:1.15rem;margin:8px 0}.btn{display:inline-block;padding:7px 12px;border:1px solid var(--blue);border-radius:7px;text-decoration:none;background:var(--blue);color:var(--on)}
+</style>
+</head>
+<body>
+<main>
+<h1>Sổ điểm GPA theo thang CTU</h1>
+<p class="note" id="sync" role="status"></p>
+
+<section>
+ <div class="goal">
+  <label for="goal">Nhập GPA mục tiêu (thang 4)</label>
+  <div>
+   <input id="goal" inputmode="decimal" placeholder="VD: 3,20" autocomplete="off">
+   <button data-g="2,50">Khá 2,50</button>
+   <button data-g="3,20">Giỏi 3,20</button>
+   <button data-g="3,60">Xuất sắc 3,60</button>
+  </div>
+  <p id="status" aria-live="polite"></p>
+ </div>
+ <div class="stats">
+  <div>GPA thang 4<b id="g4">–</b></div>
+  <div>Trung bình thang 10<b id="g10">–</b></div>
+  <div>Tín chỉ tích lũy<b id="tc">0</b></div>
+  <div>Xếp loại<b id="rank">–</b></div>
+ </div>
+ <div class="ruler" id="ruler">
+  <span style="width:50%">Dưới 2,0</span><span style="width:12.5%">TB</span><span style="width:17.5%">Khá</span><span style="width:10%">Giỏi</span><span style="width:10%">XS</span>
+  <i class="pin" id="pNow" style="color:var(--blue)">Hiện tại</i>
+  <i class="pin" id="pGoal" style="color:var(--gold)">Mục tiêu</i>
+ </div>
+</section>
+
+<section>
+ <h2>Sao lưu dữ liệu</h2>
+ <p class="note">Dữ liệu được lưu trên trình duyệt này. Hãy xuất file sao lưu định kỳ, để không mất khi đổi máy hoặc xóa dữ liệu trình duyệt.</p>
+ <p><button class="main" id="exportBtn">Xuất file sao lưu</button> <label class="btn" for="importFile">Nhập file sao lưu</label> <input type="file" id="importFile" accept="application/json" hidden></p>
+</section>
+
+<section>
+ <h2>Bảng điểm đã có</h2>
+ <div class="scroll"><table>
+  <thead><tr><th style="width:70px">Học kỳ</th><th>Học phần</th><th style="width:70px">Tín chỉ</th><th style="width:85px">Điểm 10</th><th>Chữ</th><th>Thang 4</th><th>Tính GPA</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+ </table></div>
+ <p><button class="main" id="add">Thêm học phần</button></p>
+ <div id="terms" class="note"></div>
+ <div class="note">Bỏ chọn “Tính GPA” với học phần không tính vào điểm trung bình.</div>
+</section>
+
+<section id="kehoach">
+ <h2>Kế hoạch học phần còn lại (ngành Hệ thống thông tin, khóa 51)</h2>
+ <p class="note">Danh sách theo Kế hoạch học tập khóa 51 ký ngày 20/8/2025 (13 học kỳ, 161 tín chỉ). Trang tính trên toàn bộ GPA, gồm điểm đã có và các học phần dự kiến. Với mỗi học phần chỉ dùng A, B+ hoặc B, thuật toán ưu tiên ít điểm A nhất, rồi ít B+ nhất. Học phần đã có điểm đạt trong bảng điểm (trùng tên) sẽ tự được bỏ khỏi kế hoạch.</p>
+ <div id="groups"></div>
+ <div id="planres" class="big" aria-live="polite"></div>
+ <div class="scroll"><table class="wide">
+  <thead><tr><th style="width:50px">Tính</th><th>Học phần</th><th style="width:60px">TC</th><th style="width:60px">HK</th><th style="width:180px">Năm học</th><th style="width:130px">Nhóm</th><th style="width:130px">Trạng thái</th><th style="width:70px">Chữ</th><th style="width:100px">Điểm 10 tối thiểu</th><th style="width:44px"></th></tr></thead>
+  <tbody id="plans"></tbody>
+ </table></div>
+ <p><button class="main" id="addPlan">Thêm học phần</button></p>
+ <p class="note">Năm học dự kiến: mình quy 3 học kỳ thành 1 năm học, đây là giả định, bạn chỉnh theo lịch thực tế. Tự chọn ngoại ngữ: chỉ chọn Anh văn hoặc Pháp văn. Nhóm tự chọn HK5, HK11, HK12 đã chọn sẵn để đủ tín chỉ, bạn đổi bằng cách bỏ chọn môn này và chọn môn khác cùng nhóm. Giáo dục quốc phòng và thể chất mặc định tắt, bật lên nếu trường bạn tính vào GPA.</p>
+</section>
+
+<section id="retake">
+ <h2>Cải thiện học phần đã có điểm</h2>
+ <p class="note">Chỉ tính trên bảng điểm hiện có.</p>
+ <div class="form">
+  <label>Điểm cao nhất khi học cải thiện<select id="cap"><option value="4">A (từ 9,0)</option><option value="3.5">B+ (từ 8,0)</option><option value="3">B (từ 7,0)</option></select></label>
+  <label>Mở rộng<span><input type="checkbox" id="wide"> Tính cả điểm B, B+</span></label>
+ </div>
+ <div id="plan" aria-live="polite"></div>
+</section>
+
+<section class="scroll">
+ <h2>Bảng quy đổi</h2>
+ <table><thead><tr><th>Thang 10</th><th>Điểm chữ</th><th>Thang 4</th></tr></thead><tbody id="scale"></tbody></table>
+ <p class="note">Theo công văn quy đổi điểm năm 2014 của Trường ĐH Cần Thơ. Quy định học cải thiện có thể khác theo khóa và hệ đào tạo, hãy xác nhận với cố vấn học tập. Đây không phải công cụ chính thức của Trường. Dữ liệu được lưu trên trình duyệt này. Xuất file sao lưu để giữ bản sao.</p>
+</section>
+</main>
+
+<script>
+const G=[[9,'A',4,'9,0 – 10'],[8,'B+',3.5,'8,0 – 8,9'],[7,'B',3,'7,0 – 7,9'],[6.5,'C+',2.5,'6,5 – 6,9'],[5.5,'C',2,'5,5 – 6,4'],[5,'D+',1.5,'5,0 – 5,4'],[4,'D',1,'4,0 – 4,9'],[0,'F',0,'Dưới 4,0']];
+const OPT=[{g2:8,l:'A',min:9},{g2:7,l:'B+',min:8},{g2:6,l:'B',min:7}];
+const GL={ph:'GDQP/GDTC',hk5:'Tự chọn HK5',hk11:'Tự chọn HK11',hk12:'Tốt nghiệp HK12',en:'Ngoại ngữ: Anh',fr:'Ngoại ngữ: Pháp'};
+// Kế hoạch học tập khóa 51 (ký 20/8/2025). [tên, tín chỉ, học kỳ, nhóm, mặc định tính]
+// Nhóm: ph = GDQP/GDTC (mặc định tắt); hk5, hk11, hk12 = tự chọn cùng nhóm; en/fr = chọn một ngoại ngữ.
+const KH=[
+['Giáo dục quốc phòng và An ninh 1',2,1,'ph',0],['Giáo dục quốc phòng và An ninh 2',2,1,'ph',0],['Giáo dục quốc phòng và An ninh 3',2,1,'ph',0],['Giáo dục quốc phòng và An ninh 4',2,1,'ph',0],
+['Pháp luật đại cương',2,1,'',1],['Xác suất thống kê',3,1,'',1],
+['Nền tảng công nghệ số',4,2,'',1],['Kỹ năng học đại học',2,2,'',1],['Anh văn căn bản 1',4,2,'en',1],['Pháp văn căn bản 1',4,2,'fr',0],['Đại số tuyến tính và hình học',4,2,'',1],
+['Lập trình căn bản A',4,3,'',1],['Kiến trúc máy tính',3,3,'',1],['Toán rời rạc',4,3,'',1],['Anh văn căn bản 2',3,3,'en',1],['Pháp văn căn bản 2',3,3,'fr',0],
+['Cấu trúc dữ liệu',3,4,'',1],['Lập trình hướng đối tượng',3,4,'',1],['Triết học Mác - Lênin',3,4,'',1],['Anh văn căn bản 3',3,4,'en',1],['Pháp văn căn bản 3',3,4,'fr',0],
+['Lý thuyết đồ thị',3,5,'',1],['Phân tích và thiết kế thuật toán',3,5,'',1],['Cơ sở dữ liệu',3,5,'',1],['Nhập môn trí tuệ nhân tạo',2,5,'',1],
+['Logic học đại cương',2,5,'hk5',1],['Xã hội học đại cương',2,5,'hk5',0],['Cơ sở văn hóa Việt Nam',2,5,'hk5',0],['Tiếng Việt thực hành',2,5,'hk5',0],['Văn bản và lưu trữ học đại cương',2,5,'hk5',0],['Kỹ năng mềm',2,5,'hk5',0],['Đổi mới sáng tạo và khởi nghiệp',2,5,'hk5',0],
+['Quản trị cơ sở dữ liệu',3,6,'',1],['Nguyên lý hệ điều hành',3,6,'',1],['Nhập môn lập trình web',3,6,'',1],['Vi - Tích phân A1',3,6,'',1],
+['Phân tích và thiết kế hệ thống thông tin',3,7,'',1],['Mạng máy tính',3,7,'',1],['Kinh tế chính trị Mác - Lênin',2,7,'',1],['Giáo dục thể chất 1',1,7,'ph',0],['Vi - Tích phân A2',4,7,'',1],
+['Phát triển hệ thống web',3,8,'',1],['Chủ nghĩa xã hội khoa học',2,8,'',1],['Giáo dục thể chất 2',1,8,'ph',0],['Lập trình ứng dụng',3,8,'',1],['Ngôn ngữ mô hình hóa',3,8,'',1],
+['Niên luận cơ sở ngành hệ thống thông tin',3,9,'',1],['Lịch sử Đảng Cộng sản Việt Nam',2,9,'',1],['Giáo dục thể chất 3',1,9,'ph',0],['Phân tích dữ liệu',3,9,'',1],['Phân tích và thiết kế hệ thống nâng cao',3,9,'',1],
+['Giao diện người - máy',3,10,'',1],['Cơ sở dữ liệu nâng cao',3,10,'',1],['Kho dữ liệu và Khai phá dữ liệu',3,10,'',1],['Tư tưởng Hồ Chí Minh',2,10,'',1],['Xử lý ngôn ngữ tự nhiên',3,10,'',1],
+['Niên luận ngành hệ thống thông tin',3,11,'',1],['Chuyên đề phát triển các hệ thống thông tin thông minh',3,11,'hk11',1],['Phát triển hệ thống thương mại điện tử',3,11,'hk11',1],['Hệ thống thông tin địa lý',3,11,'hk11',1],['Công nghệ Blockchain',3,11,'hk11',0],['Ứng dụng thị giác máy tính trong hệ thống thông tin',3,11,'hk11',0],['Nghiệp vụ thông minh',3,11,'hk11',0],['Tổng quan về hệ thống elearning',3,11,'hk11',0],
+['Luận văn tốt nghiệp - HTTT',15,12,'hk12',1],['Tiểu luận tốt nghiệp - HTTT',6,12,'hk12',0],['Bảo mật, an toàn hệ thống thông tin',3,12,'hk12',0],['Hệ cơ sở dữ liệu đa phương tiện',3,12,'hk12',0],['Tìm kiếm thông tin',3,12,'hk12',0],['Cơ sở dữ liệu NoSQL',3,12,'hk12',0],['Điện toán đám mây và IoT',3,12,'hk12',0],['Web ngữ nghĩa',3,12,'hk12',0],['Dữ liệu lớn',3,12,'hk12',0],['Hệ thống quản trị tri thức',3,12,'hk12',0],
+['Thực tập doanh nghiệp - HTTT',5,13,'',1]
+];
+const defPlan=()=>KH.map(([n,tc,hk,g,on])=>({n,tc,hk,y:Math.ceil(hk/3),g,on:!!on}));
+const $=id=>document.getElementById(id),KEY='gpa-ctu',PLAN_VER=2;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const grade=s=>{if(s===''||s==null||isNaN(s)||s<0||s>10)return null;const v=Math.round(s*10)/10;return G.find(g=>v>=g[0])};
+const fmt=n=>n.toFixed(2).replace('.',',');
+const d1=n=>n.toFixed(1).replace('.',',');
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const nm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
+const yl=y=>`Năm ${y} (${2024+y}-${2025+y})`;
+
+// Bản sao trên trình duyệt, để trang vẫn dùng được khi chưa đăng nhập
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let list=saved.list||[];
+let plan=(saved.planVer===PLAN_VER&&saved.plan)?saved.plan:defPlan();
+['goal','cap'].forEach(k=>{if(saved[k]!=null)$(k).value=saved[k]});
+$('wide').checked=!!saved.wide;
+
+function draw(){
+ $('rows').innerHTML=list.map((c,i)=>`<tr data-i="${i}">
+ <td><input data-k="term" value="${esc(c.term)}" aria-label="Học kỳ"></td>
+ <td><input data-k="name" value="${esc(c.name)}" aria-label="Tên học phần"></td>
+ <td><input data-k="tc" type="number" min="1" value="${esc(c.tc)}" aria-label="Tín chỉ"></td>
+ <td><input data-k="s" type="number" min="0" max="10" step="0.1" value="${esc(c.s)}" aria-label="Điểm thang 10"></td>
+ <td></td><td></td>
+ <td><input data-k="on" type="checkbox" ${c.on!==false?'checked':''} aria-label="Tính GPA"></td>
+ <td><button data-del aria-label="Xóa học phần">✕</button></td></tr>`).join('')||'<tr><td colspan="8">Chưa có học phần. Bấm “Thêm học phần” để bắt đầu.</td></tr>';
+ drawPlan();calc();
+}
+
+function drawPlan(){
+ $('plans').innerHTML=plan.map((p,i)=>`<tr data-i="${i}">
+ <td><input type="checkbox" data-k="on" ${p.on?'checked':''} aria-label="Tính trong kế hoạch"></td>
+ <td><input data-k="n" value="${esc(p.n)}" placeholder="Tên học phần" aria-label="Tên học phần"></td>
+ <td><input data-k="tc" type="number" min="1" max="15" step="1" value="${esc(p.tc)}" aria-label="Tín chỉ"></td>
+ <td>${p.hk?'HK'+p.hk:'–'}</td>
+ <td><select data-k="y" aria-label="Năm học">${[1,2,3,4,5].map(y=>`<option value="${y}"${+p.y===y?' selected':''}>${yl(y)}</option>`).join('')}</select></td>
+ <td>${esc(GL[p.g]||'')}</td>
+ <td></td><td></td><td></td>
+ <td><button data-pdel aria-label="Xóa khỏi kế hoạch">✕</button></td></tr>`).join('')||'<tr><td colspan="10">Chưa có học phần trong kế hoạch.</td></tr>';
+}
+
+// Kiểm tra các nhóm tự chọn có đủ tín chỉ theo kế hoạch chưa
+function groupInfo(){
+ const s=g=>plan.filter(p=>p.on&&p.g===g).reduce((t,p)=>t+Math.round(+p.tc||0),0);
+ const row=(ok,txt)=>`<p class="note ${ok?'ok':'bad'}">${txt}</p>`;
+ const a=s('hk5'),b=s('hk11'),c=s('hk12'),en=s('en'),fr=s('fr');
+ return row(a===2,a===2?'Tự chọn HK5: đủ 2 TC ✓':`Tự chọn HK5: đang có ${a} TC, cần đúng 2 TC (chọn 1 học phần)`)
+  +row(b===9,b===9?'Tự chọn HK11: đủ 9 TC ✓':`Tự chọn HK11: đang có ${b} TC, cần đúng 9 TC (chọn 3 học phần)`)
+  +row(c===15,c===15?'Tốt nghiệp HK12: đủ 15 TC ✓':`Tốt nghiệp HK12: đang có ${c} TC, cần 15 TC (Luận văn, hoặc Tiểu luận 6 TC cộng 3 học phần 3 TC)`)
+  +row((en===10&&fr===0)||(fr===10&&en===0),(en===10&&fr===0)?'Ngoại ngữ: Anh văn ✓':(fr===10&&en===0)?'Ngoại ngữ: Pháp văn ✓':`Ngoại ngữ: chỉ chọn một bên, cần đúng 10 TC (đang Anh ${en} TC, Pháp ${fr} TC)`);
+}
+
+// Giải bài toán: chọn A/B+/B cho từng học phần còn lại, đủ tổng điểm, ưu tiên ít A rồi ít B+
+function solve(items,T,P,goal){
+ const R=sum(items,x=>x.tc),n=items.length;
+ if(!n)return{status:'empty',R,n};
+ const Smax=8*R,need2=Math.max(0,Math.ceil(2*goal*(T+R)-Math.round(2*P)-1e-9));
+ if(need2>Smax)return{status:'infeasible',R,n,maxG:(P+4*R)/(T+R)};
+ let best=new Array(Smax+1).fill(null);best[0]={a:0,b:0};
+ const pick=[],prev=[];
+ for(const it of items){
+  const nb=new Array(Smax+1).fill(null),ch=new Array(Smax+1).fill(-1),pv=new Array(Smax+1).fill(-1);
+  for(let s=0;s<=Smax;s++){
+   if(!best[s])continue;
+   OPT.forEach((o,k)=>{
+    const ns=s+it.tc*o.g2;if(ns>Smax)return;
+    const c={a:best[s].a+(k===0?1:0),b:best[s].b+(k===1?1:0)},cur=nb[ns];
+    if(!cur||c.a<cur.a||(c.a===cur.a&&c.b<cur.b)){nb[ns]=c;ch[ns]=k;pv[ns]=s}
+   });
+  }
+  best=nb;pick.push(ch);prev.push(pv);
+ }
+ let end=-1;
+ for(let s=need2;s<=Smax;s++){
+  if(!best[s])continue;
+  if(end<0||best[s].a<best[end].a||(best[s].a===best[end].a&&best[s].b<best[end].b))end=s;
+ }
+ const res={};let s=end;
+ for(let i=n-1;i>=0;i--){const k=pick[i][s];res[items[i].i]=k;s=prev[i][s]}
+ const cnt=[0,0,0];Object.values(res).forEach(k=>cnt[k]++);
+ return{status:'ok',R,n,res,cnt,proj:(2*P+end)/(2*(T+R))};
+}
+
+function planCalc(T,P,goal,done){
+ const items=[];
+ plan.forEach((p,i)=>{if(p.on&&Math.round(+p.tc)>0&&!done.has(nm(p.n)))items.push({i,tc:Math.round(+p.tc),y:+p.y||1})});
+ items.sort((a,b)=>a.y-b.y);
+ let r=null,out;
+ if(goal===null)out='Nhập GPA mục tiêu ở đầu trang để xem phương án.';
+ else{
+  r=solve(items,T,P,goal);
+  if(r.status==='empty')out='Không còn học phần nào trong kế hoạch. Học phần đã có điểm trong bảng điểm sẽ được tự bỏ qua.';
+  else if(r.status==='infeasible')out=`<span class="bad">Ngay cả khi đạt A ở tất cả ${r.n} học phần còn lại (${r.R} TC), GPA cao nhất chỉ là ${fmt(r.maxG)}. Hãy giảm mục tiêu hoặc thêm học phần.</span>`;
+  else out=`<p>Để đạt GPA <b>${fmt(goal)}</b> khi học xong ${r.n} học phần còn lại (${r.R} TC), cần:</p><p class="big"><b>${r.cnt[0]}</b> học phần A · <b>${r.cnt[1]}</b> học phần B+ · <b>${r.cnt[2]}</b> học phần B</p><p class="note">Nếu đạt đúng như vậy, GPA tích lũy dự kiến là ${fmt(r.proj)}.</p>`;
+ }
+ $('planres').innerHTML=out;
+ const res=r&&r.res||{};
+ document.querySelectorAll('#plans tr[data-i]').forEach(tr=>{
+  const i=+tr.dataset.i,p=plan[i],k=res[i];
+  tr.cells[6].textContent=!p.on?'Đã bỏ':done.has(nm(p.n))?'Đã có điểm':'Trong kế hoạch';
+  tr.cells[7].textContent=k!=null?OPT[k].l:'–';
+  tr.cells[8].textContent=k!=null?d1(OPT[k].min):'–';
+ });
+}
+
+function retake(ok,fail,T,P,goal){
+ const box=$('plan');
+ if(!T){box.innerHTML='Nhập điểm học phần để xem gợi ý cải thiện.';return}
+ if(goal===null){box.innerHTML='Nhập GPA mục tiêu ở đầu trang để xem gợi ý.';return}
+ let h='';const need=goal*T-P;
+ const cap=+$('cap').value,from=$('wide').checked?3.5:2.5;
+ if(need<=1e-9)h+=`<p><b>Các học phần đã có điểm đã đủ để đạt ${fmt(goal)}.</b></p>`;
+ else{
+  const cand=ok.filter(c=>c.g[2]<=from&&c.g[2]<cap).sort((a,b)=>(cap-b.g[2])*b.tc-(cap-a.g[2])*a.tc);
+  const pick=[];let gain=0;
+  for(const c of cand){if(gain>=need-1e-9)break;pick.push({c,to:cap});gain+=(cap-c.g[2])*c.tc}
+  const enough=gain>=need-1e-9;
+  while(enough){
+   const x=pick.filter(p=>p.to-.5>p.c.g[2]&&gain-.5*p.c.tc>=need-1e-9).sort((a,b)=>b.to-a.to||b.c.tc-a.c.tc)[0];
+   if(!x)break;x.to-=.5;gain-=.5*x.c.tc;
+  }
+  h+=enough?`<p>Cải thiện <b>${pick.length} học phần</b> để GPA đạt <b>${fmt((P+gain)/T)}</b>.</p>`
+   :`<p class="bad">Chỉ cải thiện học phần đã có thì chưa đạt ${fmt(goal)}. Mức cao nhất là ${fmt((P+gain)/T)}.</p>`;
+  if(pick.length)h+='<div class="scroll"><table><thead><tr><th>Học phần</th><th>TC</th><th>Hiện tại</th><th>Cần đạt tối thiểu</th><th>Tăng thêm</th><th>GPA tăng</th></tr></thead><tbody>'+pick.map(({c,to})=>{const t=G.find(g=>g[2]===to);return`<tr><td>${esc(c.name||'Chưa đặt tên')}</td><td>${c.tc}</td><td>${esc(c.s)} (${c.g[1]})</td><td><b>${d1(t[0])} (${t[1]})</b></td><td>+${d1(t[0]-(+c.s))} điểm</td><td>+${fmt((to-c.g[2])*c.tc/T)}</td></tr>`}).join('')+'</tbody></table></div>';
+ }
+ if(fail.length)h+=`<p class="bad">Phải học lại (điểm F, chưa tính vào GPA tích lũy): ${fail.map(c=>esc(c.name||'Chưa đặt tên')).join(', ')}.</p>`;
+ box.innerHTML=h;
+}
+
+function calc(){
+ document.querySelectorAll('#rows tr[data-i]').forEach(tr=>{const g=grade(list[tr.dataset.i].s);tr.cells[4].textContent=g?g[1]:'–';tr.cells[5].textContent=g?g[2].toFixed(1):'–'});
+ const all=list.map(c=>({...c,tc:+c.tc,g:grade(c.s)})).filter(c=>c.on!==false&&c.g&&c.tc>0);
+ const ok=all.filter(c=>c.g[2]>0),fail=all.filter(c=>!c.g[2]);
+ const T=sum(ok,c=>c.tc),P=sum(ok,c=>c.tc*c.g[2]),now=T?P/T:0;
+ const done=new Set(list.filter(c=>{const g=grade(c.s);return g&&g[2]>0}).map(c=>nm(c.name)));
+ $('g4').textContent=T?fmt(now):'–';
+ $('g10').textContent=T?fmt(sum(ok,c=>c.tc*(+c.s))/T):'–';
+ $('tc').textContent=T;
+ const r=+fmt(now).replace(',','.');
+ $('rank').textContent=!T?'–':r>=3.6?'Xuất sắc':r>=3.2?'Giỏi':r>=2.5?'Khá':r>=2?'Trung bình':'Yếu';
+ const raw=$('goal').value.trim().replace(',','.'),n=Number(raw),goal=raw!==''&&n>=0&&n<=4?n:null,wrong=raw!==''&&goal===null;
+ $('pNow').style.left=Math.min(94,Math.max(6,now*25))+'%';
+ $('pGoal').style.left=Math.min(94,Math.max(6,(goal||0)*25))+'%';
+ $('pNow').hidden=!T;$('pGoal').hidden=goal===null;
+ $('status').className=wrong?'bad':'';
+ $('status').innerHTML=wrong?'Hãy nhập số từ 0 đến 4, ví dụ 3,2.':goal===null?'Nhập mục tiêu để biết cần cải thiện học phần nào.':!T?'Thêm điểm học phần ở bảng bên dưới để tính.':goal*T-P<=1e-9?'Các học phần đã có điểm đã đạt mục tiêu này.':`Còn thiếu ${fmt(goal-now)} điểm GPA so với mục tiêu. <a href="#kehoach">Xem kế hoạch học phần còn lại</a>`;
+ const terms={};ok.forEach(c=>(terms[c.term||'?']??=[]).push(c));
+ $('terms').textContent=Object.entries(terms).map(([k,a])=>`Học kỳ ${k}: ${fmt(sum(a,c=>c.tc*c.g[2])/sum(a,c=>c.tc))}`).join(' | ');
+ $('groups').innerHTML=groupInfo();
+ retake(ok,fail,T,P,goal);
+ planCalc(T,P,goal,done);
+}
+
+const onRow=e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.value;list[e.target.closest('tr').dataset.i][k]=e.target.type==='checkbox'?e.target.checked:v;calc()};
+$('rows').oninput=onRow;$('rows').onchange=onRow;
+$('rows').onclick=e=>{if(e.target.dataset.del!=null){list.splice(e.target.closest('tr').dataset.i,1);draw()}};
+$('add').onclick=()=>{list.push({term:list.at(-1)?.term||'1',name:'',tc:3,s:'',on:true});draw()};
+
+const onPlan=e=>{const k=e.target.dataset.k;if(!k)return;const p=plan[e.target.closest('tr').dataset.i],v=e.target.value;p[k]=e.target.type==='checkbox'?e.target.checked:(k==='y'||k==='tc')?+v:v;calc()};
+$('plans').oninput=onPlan;$('plans').onchange=onPlan;
+$('plans').onclick=e=>{if(e.target.dataset.pdel!=null){plan.splice(e.target.closest('tr').dataset.i,1);drawPlan();calc()}};
+$('addPlan').onclick=()=>{plan.push({n:'',tc:3,hk:null,y:plan.at(-1)?.y||1,g:'',on:true});drawPlan();calc()};
+
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{$('goal').value=b.dataset.g;calc()});
+['goal','cap','wide'].forEach(k=>{$(k).addEventListener('input',calc);$(k).addEventListener('change',calc)});
+
+// ===== Lưu trữ: trên trình duyệt (localStorage), có xuất/nhập file JSON để sao lưu =====
+const say=(t,bad)=>{$('sync').textContent=t;$('sync').className=bad?'note bad':'note'};
+const local=()=>({list,plan,planVer:PLAN_VER,goal:$('goal').value,cap:$('cap').value,wide:$('wide').checked});
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(local()));say('Đã lưu trên trình duyệt này.')}
+ catch(e){say('Không lưu được trên trình duyệt (bộ nhớ đầy hoặc bị chặn). Hãy xuất file sao lưu.',true)}
+}
+function applyData(d){
+ list=(d.list||[]).map(c=>({...c}));
+ plan=(d.plan||[]).map(p=>({...p}));
+ $('goal').value=d.goal??'';$('cap').value=String(d.cap??4);$('wide').checked=!!d.wide;
+ draw();
+}
+const main=document.querySelector('main');
+main.addEventListener('input',e=>{if(e.target.matches('input,select'))save()});
+main.addEventListener('change',e=>{if(e.target.matches('input,select'))save()});
+main.addEventListener('click',e=>{if(e.target.closest('#add,#addPlan,[data-del],[data-pdel],[data-g]'))save()});
+
+$('exportBtn').onclick=()=>{
+ const blob=new Blob([JSON.stringify({...local(),exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download=`so-diem-gpa-${new Date().toISOString().slice(0,10)}.json`;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ say('Đã xuất file sao lưu.');
+};
+
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];
+ e.target.value='';
+ if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(!d||typeof d!=='object'||!Array.isArray(d.list)||!Array.isArray(d.plan))throw new Error('file không đúng định dạng');
+  if(!confirm('Nhập file này sẽ thay toàn bộ dữ liệu hiện có trên trình duyệt này. Tiếp tục?'))return;
+  applyData(d);save();
+  say('Đã nhập dữ liệu từ file sao lưu.');
+ }catch(err){say('Không nhập được: '+err.message,true)}
+};
+
+$('scale').innerHTML=G.map(g=>`<tr><td>${g[3]}</td><td>${g[1]}</td><td>${g[2].toFixed(1)}</td></tr>`).join('');
+draw();
+say('Dữ liệu được lưu trên trình duyệt này. Hãy xuất file sao lưu định kỳ.');
+</script>
+</body>
+</html>
